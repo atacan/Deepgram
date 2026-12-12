@@ -16,27 +16,24 @@ Add the package to `Package.swift`:
 .package(url: "https://github.com/atacan/deepgram.git", branch: "main")
 ```
 
-Add the core product and your chosen transport product to your target:
+Add `Deepgram` to your target dependencies (and `DeepgramTypes` if you import it directly):
 
 ```swift
-.product(name: "Deepgram", package: "deepgram"),
-.product(name: "DeepgramURLSession", package: "deepgram"),
-// Or: .product(name: "DeepgramAsyncHTTPClient", package: "deepgram")
+.product(name: "Deepgram", package: "deepgram")
 ```
 
-The four products are `DeepgramTypes` (models and operation inputs/outputs),
-`Deepgram` (shared client and authentication), `DeepgramURLSession`, and
-`DeepgramAsyncHTTPClient`. Add `DeepgramTypes` directly when importing it.
-The shared client and types have no transport dependencies.
+The package exposes two products (`DeepgramTypes` and `Deepgram`) and two package traits:
+- `URLSession` (**enabled by default**): adds `Client.urlSession(...)` via `swift-openapi-urlsession` with no SwiftNIO dependency.
+- `AsyncHTTPClient` (opt-in): adds `Client.asyncHTTPClient(...)` via `swift-openapi-async-http-client` (SwiftNIO). Enable via `.package(..., traits: ["AsyncHTTPClient"])` or `traits: [.defaults, "AsyncHTTPClient"]`.
+- Pass `traits: []` for a custom `ClientTransport` with zero transport dependencies.
 
 ## Usage
 
-Use URLSession:
+Use URLSession (default trait):
 
 ```swift
 import Foundation
 import Deepgram
-import DeepgramURLSession
 
 let client = Client.urlSession(
     serverURL: URL(string: "https://api.deepgram.com")!,
@@ -44,12 +41,11 @@ let client = Client.urlSession(
 )
 ```
 
-Or use AsyncHTTPClient:
+Or use AsyncHTTPClient (with the `AsyncHTTPClient` trait enabled):
 
 ```swift
 import Foundation
 import Deepgram
-import DeepgramAsyncHTTPClient
 
 let client = Client.asyncHTTPClient(
     serverURL: URL(string: "https://api.deepgram.com")!,

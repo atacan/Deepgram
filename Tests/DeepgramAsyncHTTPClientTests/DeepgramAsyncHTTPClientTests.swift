@@ -1,5 +1,5 @@
+#if AsyncHTTPClient
 import Deepgram
-import DeepgramAsyncHTTPClient
 import Foundation
 import OpenAPIRuntime
 import Testing
@@ -15,3 +15,4 @@ struct DeepgramAsyncHTTPClientTests {
         }
     }
 }
+#endif

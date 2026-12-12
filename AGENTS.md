@@ -7,12 +7,13 @@ make regenerate
 As this is a Swift package, you can find the code of the Swift package dependencies in the ".build/checkouts/" directory. Look at that folder when you need to understand how to use the code from the Swift package dependencies.
 
 
-The package exposes DeepgramTypes, Deepgram, DeepgramURLSession, and
-DeepgramAsyncHTTPClient. Keep transport imports and dependencies out of Types and
-core. Swift 6.2 or newer is required by the resolved dependency graph; migration
-was verified with Swift 6.4.
+The package exposes DeepgramTypes and Deepgram, with package traits `URLSession`
+(default) and `AsyncHTTPClient` (opt-in) gating transport dependencies and factories
+in Sources/Deepgram/. Keep transport imports guarded by `#if URLSession` /
+`#if AsyncHTTPClient` and out of Types. Swift 6.2 or newer is required by the
+resolved dependency graph; migration was verified with Swift 6.4.
 
-Use either factory, importing Deepgram plus the corresponding transport module:
+Import Deepgram and use the factory enabled by your active trait(s):
 
 ```swift
 let urlSessionClient = Client.urlSession(

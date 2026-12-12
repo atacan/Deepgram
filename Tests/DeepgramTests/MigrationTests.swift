@@ -1,7 +1,5 @@
 import Deepgram
-import DeepgramAsyncHTTPClient
 import DeepgramTypes
-import DeepgramURLSession
 import Foundation
 import HTTPTypes
 import OpenAPIRuntime
@@ -39,7 +37,24 @@ private struct FixtureMiddleware: ClientMiddleware {
 }
 
 private enum Factory: CaseIterable, Sendable {
-    case urlSession, asyncHTTPClient, customTransport
+    #if URLSession
+    case urlSession
+    #endif
+    #if AsyncHTTPClient
+    case asyncHTTPClient
+    #endif
+    case customTransport
+
+    static var allCases: [Factory] {
+        var cases: [Factory] = [.customTransport]
+        #if URLSession
+        cases.append(.urlSession)
+        #endif
+        #if AsyncHTTPClient
+        cases.append(.asyncHTTPClient)
+        #endif
+        return cases
+    }
 
     func makeClient(configuration: Configuration? = nil, created: String = "2026-10-03T14:40:37.263Z") -> Client {
         switch (self, configuration) {
@@ -52,14 +67,18 @@ private enum Factory: CaseIterable, Sendable {
                 transport: AuthenticationTransport(expectedAuthorization: "Token test-key", created: created),
                 authentication: .apiKey("test-key")
             )
+        #if URLSession
         case (.urlSession, nil):
             return .urlSession(serverURL: serverURL, authentication: .apiKey("test-key"), middlewares: [FixtureMiddleware(created: created)])
-        case (.asyncHTTPClient, nil):
-            return .asyncHTTPClient(serverURL: serverURL, authentication: .apiKey("test-key"), middlewares: [FixtureMiddleware(created: created)])
         case (.urlSession, .some(let configuration)):
             return .urlSession(serverURL: serverURL, configuration: configuration, middlewares: [FixtureMiddleware(created: created)])
+        #endif
+        #if AsyncHTTPClient
+        case (.asyncHTTPClient, nil):
+            return .asyncHTTPClient(serverURL: serverURL, authentication: .apiKey("test-key"), middlewares: [FixtureMiddleware(created: created)])
         case (.asyncHTTPClient, .some(let configuration)):
             return .asyncHTTPClient(serverURL: serverURL, configuration: configuration, middlewares: [FixtureMiddleware(created: created)])
+        #endif
         }
     }
 }
