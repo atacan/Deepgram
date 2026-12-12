@@ -1,5 +1,5 @@
+#if URLSession
 import Deepgram
-import DeepgramURLSession
 import Foundation
 import OpenAPIRuntime
 import Testing
@@ -15,3 +15,4 @@ struct DeepgramURLSessionTests {
         }
     }
 }
+#endif
